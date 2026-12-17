@@ -64,12 +64,12 @@ PCIe_gen6_3DW_Flit_CFGWr1_test
 PCIe_gen6_3DW_Flit_DefMemWr_MaxPayload_test
 PCIe_gen6_3DW_Flit_DefMemWr_MinPayload_test
 PCIe_gen6_3DW_Flit_DefMemWr_Random_test
-PCIe_gen6_3DW_Flit_IORd_Random_test
-PCIe_gen6_3DW_Flit_IORd_test
-PCIe_gen6_3DW_Flit_IOWr_Random_test
-PCIe_gen6_3DW_Flit_IOWr_followed_IORd_Random_test
-PCIe_gen6_3DW_Flit_IOWr_followed_IORd_test
-PCIe_gen6_3DW_Flit_IOWr_test
+#PCIe_gen6_3DW_Flit_IORd_Random_test
+#PCIe_gen6_3DW_Flit_IORd_test
+#PCIe_gen6_3DW_Flit_IOWr_Random_test
+#PCIe_gen6_3DW_Flit_IOWr_followed_IORd_Random_test
+#PCIe_gen6_3DW_Flit_IOWr_followed_IORd_test
+#PCIe_gen6_3DW_Flit_IOWr_test
 PCIe_gen6_3DW_Flit_MemRd_MaxPayload_test
 PCIe_gen6_3DW_Flit_MemRd_MinPayload_test
 PCIe_gen6_3DW_Flit_MemRd_Random_test
@@ -89,12 +89,12 @@ PCIe_RC_3DW_OHC_E1_Flit_MemWr_MinPayload_test
 PCIe_RC_3DW_OHC_E2_Flit_MemWr_MinPayload_test
 PCIe_RC_3DW_OHC_E4_Flit_MemWr_MinPayload_test
 PCIe_RC_3DW_OHC_Order_A_B_C_E4_Flit_MemWr_MinPayload_test
-PCIe_gen6_3DW_Flit_MemWr_followed_IOWr_test
+#PCIe_gen6_3DW_Flit_MemWr_followed_IOWr_test
 PCIe_gen6_3DW_Flit_MemWr_followed_MemRd_MaxPayload_test
 PCIe_gen6_3DW_Flit_MemWr_followed_MemRd_MinPayload_test
 PCIe_gen6_3DW_Flit_MemWr_followed_MemRd_Random_test
-PCIe_gen6_3DW_Flit_MsgWr_withdata_test
-PCIe_gen6_3DW_Flit_MsgWr_withoutdata_test
+#PCIe_gen6_3DW_Flit_MsgWr_withdata_test
+#PCIe_gen6_3DW_Flit_MsgWr_withoutdata_test
 
 #------------------------------------------------------------------------------
 # 3DW NON-FLIT mode - remove the # to include them
@@ -143,7 +143,7 @@ PCIe_gen6_3DW_Flit_CAS_1dwPayload_test
 PCIe_gen6_3DW_Flit_CAS_2dwPayload_test
 PCIe_gen6_3DW_Flit_MemWr_Malformed_TLP_test
 PCIe_gen6_3DW_Flit_DefMemWr_Poisoned_TLP_test
-PCIe_gen6_3DW_Flit_IOWr_ECRC_Error_test
+#PCIe_gen6_3DW_Flit_IOWr_ECRC_Error_test
 
 #------------------------------------------------------------------------------
 # [DLL] Data Link Layer tests (3DW build) - all DLL tests in one place

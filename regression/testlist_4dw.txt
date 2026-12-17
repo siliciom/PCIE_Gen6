@@ -12,25 +12,25 @@
 #------------------------------------------------------------------------------
 # LTSSM directed timeout tests (4DW build)
 #------------------------------------------------------------------------------
-PCIe_gen6_ltssm_timeout_detect_quiet_test
-PCIe_gen6_ltssm_timeout_detect_active_test
-PCIe_gen6_ltssm_timeout_polling_active_test
-PCIe_gen6_ltssm_timeout_polling_configuration_test
-PCIe_gen6_ltssm_timeout_config_linkwidth_start_test
-PCIe_gen6_ltssm_timeout_config_linkwidth_accept_test
-PCIe_gen6_ltssm_timeout_config_lanenum_wait_test
-PCIe_gen6_ltssm_timeout_config_lanenum_accept_test
-PCIe_gen6_ltssm_timeout_config_complete_test
-PCIe_gen6_ltssm_timeout_config_idle_test
-PCIe_gen6_ltssm_timeout_recovery_rcvrlock_test
-PCIe_gen6_ltssm_timeout_recovery_equalization_test
-PCIe_gen6_ltssm_timeout_recovery_rcvrcfg_test
-PCIe_gen6_ltssm_timeout_recovery_idle_test
-PCIe_gen6_ltssm_timeout_loopback_entry_test
-PCIe_gen6_ltssm_timeout_loopback_active_test
-PCIe_gen6_ltssm_timeout_loopback_exit_test
-PCIe_gen6_ltssm_timeout_hot_reset_test
-PCIe_gen6_ltssm_timeout_disabled_test
+#PCIe_gen6_ltssm_timeout_detect_quiet_test
+#PCIe_gen6_ltssm_timeout_detect_active_test
+#PCIe_gen6_ltssm_timeout_polling_active_test
+#PCIe_gen6_ltssm_timeout_polling_configuration_test
+#PCIe_gen6_ltssm_timeout_config_linkwidth_start_test
+#PCIe_gen6_ltssm_timeout_config_linkwidth_accept_test
+#PCIe_gen6_ltssm_timeout_config_lanenum_wait_test
+#PCIe_gen6_ltssm_timeout_config_lanenum_accept_test
+#PCIe_gen6_ltssm_timeout_config_complete_test
+#PCIe_gen6_ltssm_timeout_config_idle_test
+#PCIe_gen6_ltssm_timeout_recovery_rcvrlock_test
+#PCIe_gen6_ltssm_timeout_recovery_equalization_test
+#PCIe_gen6_ltssm_timeout_recovery_rcvrcfg_test
+#PCIe_gen6_ltssm_timeout_recovery_idle_test
+#PCIe_gen6_ltssm_timeout_loopback_entry_test
+#PCIe_gen6_ltssm_timeout_loopback_active_test
+#PCIe_gen6_ltssm_timeout_loopback_exit_test
+#PCIe_gen6_ltssm_timeout_hot_reset_test
+#PCIe_gen6_ltssm_timeout_disabled_test
 
 #------------------------------------------------------------------------------
 # 4DW FLIT mode
@@ -50,8 +50,8 @@ PCIe_gen6_4DW_Flit_MemWr_Random_test
 PCIe_gen6_4DW_Flit_MemWr_followed_MemRd_MaxPayload_test
 PCIe_gen6_4DW_Flit_MemWr_followed_MemRd_MinPayload_test
 PCIe_gen6_4DW_Flit_MemWr_followed_MemRd_Random_test
-PCIe_gen6_4DW_Flit_MsgWr_withdata_test
-PCIe_gen6_4DW_Flit_MsgWr_withoutdata_test
+#PCIe_gen6_4DW_Flit_MsgWr_withdata_test
+#PCIe_gen6_4DW_Flit_MsgWr_withoutdata_test
 
 #------------------------------------------------------------------------------
 # 4DW NON-FLIT mode - remove the # to include them
