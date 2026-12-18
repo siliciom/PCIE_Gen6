@@ -60,6 +60,7 @@ package PCIe_pkg;
 	`include "../PCIe_agents/PCIe_RC_top_agent.sv"
 
         `include "../PCIe_sequences/PCIe_RC_controller_base_sequence.sv"
+        `include "../PCIe_sequences/PCIe_RC_Flit_Random_base_sequence.sv"
 	`include "../PCIe_sequences/PCIe_EP_controller_base_sequence.sv"
         `include "../PCIe_sequences/PCIe_RC_phy_base_sequence.sv"
 	`include "../PCIe_sequences/PCIe_EP_phy_base_sequence.sv"
