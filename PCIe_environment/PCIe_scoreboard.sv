@@ -700,6 +700,93 @@ class PCIe_scoreboard extends uvm_scoreboard;
   endfunction
 
   // =========================================================================
+  // [EP_MEM_CHECK] EP MEMORY CHECK  (end of test)
+  //   The RC TL model keeps every DW of every Flit Mode Memory Write that the
+  //   EP must execute (rc_tl.exp_ep_mem). After the test, every one of those
+  //   DWs is compared with the EP memory model (ep_tl.mem3dw / mem4dw).
+  //   This catches a wrong or missing write also in write-only tests, which
+  //   get no completion and no read-back.
+  //
+  //   The EP memory is 1024 DW deep and wraps around (index = DW address %
+  //   1024). When two written addresses share one EP location only the
+  //   latest write is checked; the older ones are counted as "overwritten".
+  //
+  //   +EP_MEM_CHECK_OFF : skip the check (e.g. a test that resets the link
+  //                       and is allowed to lose writes).
+  // =========================================================================
+  function void check_phase(uvm_phase phase);
+    PCIe_RC_TL_model rc_tl;
+    PCIe_EP_TL_model ep_tl;
+    bit [63:0]       latest_addr [int unsigned];   // EP location -> DW address of the newest write
+    int unsigned     loc, idx, depth;
+    int unsigned     n_match, n_mis, n_old;
+    bit [63:0]       a;
+    bit [31:0]       exp_dw, got_dw;
+    bit              is_4dw;
+
+    super.check_phase(phase);
+
+    if ($test$plusargs("EP_MEM_CHECK_OFF")) begin
+      `uvm_info("EP_MEM_CHECK", "EP memory check is OFF (+EP_MEM_CHECK_OFF)", UVM_LOW)
+      return;
+    end
+
+    void'($cast(rc_tl, uvm_top.find("*.rc_tl_model")));
+    void'($cast(ep_tl, uvm_top.find("*.ep_tl_model")));
+    if (rc_tl == null || ep_tl == null) begin
+      `uvm_warning("EP_MEM_CHECK", "rc_tl_model / ep_tl_model not found : EP memory not checked")
+      return;
+    end
+
+    if (rc_tl.exp_ep_mem.size() == 0) begin
+      `uvm_info("EP_MEM_CHECK", "EP_MEM_CHECK : no Flit Mode Memory Write in this test - nothing to check", UVM_LOW)
+      return;
+    end
+
+    // ---- 1. for every EP location keep only the newest write ----------------
+    n_old = 0;
+    foreach (rc_tl.exp_ep_mem[addr]) begin
+      is_4dw = rc_tl.exp_ep_is_4dw[addr];
+      depth  = is_4dw ? `PCIe_TL_MEM4DW_DEPTH : `PCIe_TL_MEM3DW_DEPTH;
+      loc    = (is_4dw ? 32'h0001_0000 : 32'h0) + int'(addr % depth);   // 4DW and 3DW memories apart
+      if (!latest_addr.exists(loc))
+        latest_addr[loc] = addr;
+      else begin
+        n_old++;
+        if (rc_tl.exp_ep_order[addr] > rc_tl.exp_ep_order[latest_addr[loc]])
+          latest_addr[loc] = addr;
+      end
+    end
+
+    // ---- 2. compare with the EP memory --------------------------------------
+    n_match = 0;
+    n_mis   = 0;
+    foreach (latest_addr[l]) begin
+      a      = latest_addr[l];
+      is_4dw = rc_tl.exp_ep_is_4dw[a];
+      depth  = is_4dw ? `PCIe_TL_MEM4DW_DEPTH : `PCIe_TL_MEM3DW_DEPTH;
+      idx    = int'(a % depth);
+      exp_dw = rc_tl.exp_ep_mem[a];
+      got_dw = is_4dw ? ep_tl.mem4dw[idx] : ep_tl.mem3dw[idx];
+
+      if (got_dw == exp_dw)
+        n_match++;
+      else begin
+        n_mis++;
+        if (n_mis <= 10)   // print the first 10, the summary has the total
+          `uvm_error("EP_MEM_CHECK", $sformatf("EP_MEMORY_MISMATCH addr=0x%016h : EP %s[%0d] = %08h, RC wrote %08h",
+                     a << 2, is_4dw ? "mem4dw" : "mem3dw", idx, got_dw, exp_dw))
+      end
+    end
+
+    // ---- 3. summary -----------------------------------------------------------
+    `uvm_info("EP_MEM_CHECK",
+      $sformatf("EP_MEM_CHECK : %0d DW written by RC (Flit) -> %0d checked : %0d match, %0d mismatch  (%0d DW not checked : a newer write used the same 4 KB EP location)  -> %s",
+                rc_tl.exp_ep_mem.size(), latest_addr.size(), n_match, n_mis, n_old,
+                (n_mis == 0) ? "PASS" : "FAIL"), UVM_LOW)
+  endfunction
+
+  // =========================================================================
   // [FLOW_SUM] RC <-> EP FLIT MATCH + TEST FLOW  (end of test)
   //   final_phase runs AFTER every report_phase, so this is printed after the
   //   RC FLIT SUMMARY and EP FLIT SUMMARY (printed by the DL models).

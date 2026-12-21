@@ -94,6 +94,16 @@ class PCIe_RC_TL_model extends uvm_component;
   // used to check the 1024 DW read back in the CplD against what was written
   bit [31:0]               wr_shadow      [bit [63:0]];
   time  wr_shadow_t  [bit [63:0]];                       // when each DW was written
+
+  // [EP_MEM_CHECK] expected EP memory : every Flit Mode Memory Write that the
+  //   EP must execute (DW address -> data). Poisoned, ECRC error and Malformed
+  //   writes are left out because the EP drops them. PCIe_scoreboard compares
+  //   this with the EP memory model at the end of the test (check_phase), so
+  //   also write-only tests (no completion) check what the EP really stored.
+  bit [31:0]               exp_ep_mem     [bit [63:0]];   // DW address -> expected data
+  bit                      exp_ep_is_4dw  [bit [63:0]];   // 1 -> EP mem4dw, 0 -> EP mem3dw
+  int unsigned             exp_ep_order   [bit [63:0]];   // write order (bigger = newer)
+  int unsigned             exp_ep_wr_cnt;                 // DWs written so far
   time  rd_req_time  [bit [`PCIe_TL_TAG_W-1:0]];         // when each read request was sent
   int unsigned             n_rd_cpl_checked, n_rd_cpl_dw_match, n_rd_cpl_dw_mismatch, n_rd_cpl_dw_unwritten;
   int unsigned             n_seg_txn;        // transactions that were split
@@ -1230,6 +1240,30 @@ class PCIe_RC_TL_model extends uvm_component;
   endfunction
 
   //--------------------------------------------------------------------------
+  // [EP_MEM_CHECK] exp_ep_mem_write : remember one DW the EP must store
+  //--------------------------------------------------------------------------
+  function void exp_ep_mem_write(bit is_4dw, bit [63:0] dw_addr, bit [31:0] data);
+    exp_ep_wr_cnt++;
+    exp_ep_mem   [dw_addr] = data;
+    exp_ep_is_4dw[dw_addr] = is_4dw;
+    exp_ep_order [dw_addr] = exp_ep_wr_cnt;
+  endfunction
+
+  //--------------------------------------------------------------------------
+  // [EP_MEM_CHECK] ep_executes_write : 1 -> a Flit Mode Memory Write that the
+  //   EP will really write into its memory. 0 -> Non-Flit, or a write the EP
+  //   must drop (Poisoned, ECRC error, Reserved bits set, MPS / 4 KB error).
+  //--------------------------------------------------------------------------
+  function bit ep_executes_write(PCIe_sequence_item tr);
+    return (tr.pkt_mode == FLIT)        &&
+           (tr.ep == 1'b0)              &&
+           (tr.inject_ecrc_err == 1'b0) &&
+           (tr.rsvd_bits == 4'h0)       &&
+           !PCIe_sequence_item::exceeds_mps(tr.data.size()) &&
+           !PCIe_sequence_item::crosses_4kb(64'(tr.address), tr.data.size());
+  endfunction
+
+  //--------------------------------------------------------------------------
   // [ATOMIC] check_atomic_completion
   //   Called once when the completion of a FetchAdd / Swap / CAS arrives.
   //     1. status must be SC and it must be a CplD
@@ -1293,6 +1327,11 @@ class PCIe_RC_TL_model extends uvm_component;
       wr_shadow  [dw_addr + i] = new_val[32*i +: 32];
       wr_shadow_t[dw_addr + i] = $time;
     end
+
+    // [EP_MEM_CHECK] the EP memory now holds the new value
+    if (req.pkt_mode == FLIT)
+      for (int unsigned i = 0; i < n_dw; i++)
+        exp_ep_mem_write(req.is_4dw(), dw_addr + i, new_val[32*i +: 32]);
 
     `uvm_info("RC_TL_ATOMIC",
       $sformatf({"\n",
@@ -1921,6 +1960,11 @@ class PCIe_RC_TL_model extends uvm_component;
 		    wr_shadow[(64'(tr.address) >> 2) + i] = tr.data[i];
 		    wr_shadow_t[(64'(tr.address) >> 2) + i] = $time;
 	    end
+
+    // [EP_MEM_CHECK] expected EP memory (Flit Mode writes the EP will execute)
+    if ((tr.txn_type == PCIe_TL_MEM) && (tr.dir == PCIe_TL_WRITE) && !tr.is_atomic() && ep_executes_write(tr))
+      foreach (tr.data[i])
+        exp_ep_mem_write(tr.is_4dw(), (64'(tr.address) >> 2) + i, tr.data[i]);
 
     `uvm_info(get_type_name(), "[TL->DL] TLP_SENT_TO_DL", UVM_MEDIUM);
      tlp_dl_ap.write(tr);
