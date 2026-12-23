@@ -48,6 +48,9 @@ class PCIe_RC_PL_model extends uvm_component;
    event             rc_ts2_8_received;
    event             ep_to_rc_ts1_10;
    bit [7:0]         rc_ts2_os [`PCIe_TS_OS_SIZE]; 
+   bit [7:0]         rc_eios_os [`PCIe_EIOS_OS_SIZE];
+   bit [7:0]         rc_sds_os  [`PCIe_SDS_OS_SIZE];
+   bit [7:0]         rc_skp_os  [`PCIe_SKP_OS_SIZE];
    bit               l0_entry_done = 0;
    bit [`PCIe_MON_DATA_W-1:0]        tx_data_q[$];
    bit               link_up;
@@ -1701,6 +1704,53 @@ task rc_state_config_complete();
          for (int i = 0; i < 16; i++) begin
             `uvm_info("RC_LTSSM",$sformatf("TS2[%0d] = %02h",i,rc_ts2_os[i]),UVM_HIGH)
          end
+    endtask
+
+    task build_rc_eios();
+        for (int i = 0; i < `PCIe_EIOS_OS_SIZE; i++) begin
+            if ((i % 2) == 0)
+                rc_eios_os[i] = `PCIe_EIOS_SYM_EVEN;
+            else
+                rc_eios_os[i] = `PCIe_EIOS_SYM_ODD;
+        end
+        for (int i = 0; i < `PCIe_EIOS_OS_SIZE; i++) begin
+            `uvm_info("RC_EIOS",$sformatf("EIOS[%0d] = 0x%02h", i, rc_eios_os[i]), UVM_HIGH)
+        end
+    endtask
+
+    task build_rc_sds();
+        for (int i = 0; i < `PCIe_SDS_OS_SIZE; i++) begin
+            if ((i % 4) == 0)
+                rc_sds_os[i] = `PCIe_SDS_SYM_ID;
+            else
+                rc_sds_os[i] = `PCIe_SDS_SYM_BODY;
+        end
+        for (int i = 0; i < `PCIe_SDS_OS_SIZE; i++) begin
+            `uvm_info("RC_SDS",$sformatf("SDS[%0d] = 0x%02h", i, rc_sds_os[i]), UVM_HIGH)
+        end
+    endtask
+
+    task build_rc_skp();
+        for (int i = 0; i < `PCIe_SKP_END_START; i++) begin
+            if ((i % 2) == 0)
+                rc_skp_os[i] = `PCIe_SKP_SYM_EVEN;
+            else
+                rc_skp_os[i] = `PCIe_SKP_SYM_ODD;
+        end
+        rc_skp_os[`PCIe_SKP_END_START]      = `PCIe_SKP_END_B0;
+        rc_skp_os[`PCIe_SKP_END_START + 1]  = `PCIe_SKP_END_B1;
+        rc_skp_os[`PCIe_SKP_END_START + 2]  = `PCIe_SKP_END_B2;
+        rc_skp_os[`PCIe_SKP_END_START + 3]  = `PCIe_SKP_END_B3;
+        rc_skp_os[`PCIe_SKP_END_START + 4]  = `PCIe_SKP_END_B0;
+        rc_skp_os[`PCIe_SKP_END_START + 5]  = `PCIe_SKP_END_B1;
+        rc_skp_os[`PCIe_SKP_END_START + 6]  = `PCIe_SKP_END_B2;
+        rc_skp_os[`PCIe_SKP_END_START + 7]  = `PCIe_SKP_END_B3;
+        for (int i = `PCIe_SKP_PAYLOAD_START; i < `PCIe_SKP_OS_SIZE; i++) begin
+            rc_skp_os[i] = `PCIe_SKP_PHY_PAYLOAD;
+        end
+        for (int i = 0; i < `PCIe_SKP_OS_SIZE; i++) begin
+            `uvm_info("RC_SKP",$sformatf("SKP[%0d] = 0x%02h", i, rc_skp_os[i]), UVM_HIGH)
+        end
     endtask
 
     /*task print_ts2();

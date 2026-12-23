@@ -385,6 +385,30 @@
 `define PCIe_OS_BYPASS_IDX_2         15
 
 //==============================================================================
+// Gen6 1b/1b Ordered Set sizes and symbol values
+//   EIOS/SDS 64.0 GT/Control SKP
+//==============================================================================
+`define PCIe_EIOS_OS_SIZE            16
+`define PCIe_SDS_OS_SIZE             16
+`define PCIe_SKP_OS_SIZE             40
+
+`define PCIe_EIOS_SYM_EVEN           8'h0F
+`define PCIe_EIOS_SYM_ODD            8'hF0
+
+`define PCIe_SDS_SYM_ID              8'hB1
+`define PCIe_SDS_SYM_BODY            8'hC6
+
+`define PCIe_SKP_SYM_EVEN            8'hF0
+`define PCIe_SKP_SYM_ODD             8'h0F
+`define PCIe_SKP_END_B0              8'hFF
+`define PCIe_SKP_END_B1              8'hF0
+`define PCIe_SKP_END_B2              8'h00
+`define PCIe_SKP_END_B3              8'hF0
+`define PCIe_SKP_PHY_PAYLOAD         8'hF0
+`define PCIe_SKP_END_START           24
+`define PCIe_SKP_PAYLOAD_START       32
+
+//==============================================================================
 // TS K-symbol encodings (first symbol of ordered set)
 //==============================================================================
 `define PCIe_TS_K_SYMBOL_TS1         2'b11  // COM (K-symbol for TS1)
