@@ -1784,7 +1784,7 @@ task ep_state_config_complete();
        // chain in send_ordered_set() is continuous across Ordered Sets, so
        // restarting it here would de-precoder/desynchronise the peer.
        build_ep_ts1();
-       ep_ts1_os[`PCIe_OS_SYM_RATE_ID] = {2'b00, ep_rate_to_dri(ep_adv_rate), ep_speed_change};
+       ep_ts1_os[`PCIe_OS_SYM_RATE_ID] = {ep_speed_change, 1'b0, ep_rate_to_dri(ep_adv_rate), 1'b0};  // [SPEED-CHANGE-FIX] speed_change now bit 7
        ep_ts1_os[`PCIe_OS_SYM_EQ_CTRL] = {6'b000000, ep_eq_phase};
        ep_ts1_os[`PCIe_OS_SYM_EQ_COEF] = 8'h00;
        `uvm_info("EP_RECOVERY",$sformatf("TS1_RATE_ID_SYMBOL=0x%02h SPEED_CHANGE=%0b EQ_PHASE=%0d",
@@ -1794,7 +1794,7 @@ task ep_state_config_complete();
     task ep_build_recovery_ts2();
        // previous_symbol stays continuous - see ep_build_recovery_ts1().
        build_ep_ts2();
-       ep_ts2_os[`PCIe_OS_SYM_RATE_ID] = {2'b00, ep_rate_to_dri(ep_adv_rate), ep_speed_change};
+       ep_ts2_os[`PCIe_OS_SYM_RATE_ID] = {ep_speed_change, 1'b0, ep_rate_to_dri(ep_adv_rate), 1'b0};  // [SPEED-CHANGE-FIX] speed_change now bit 7
        `uvm_info("EP_RECOVERY",$sformatf("TS2_RATE_ID_SYMBOL=0x%02h SPEED_CHANGE=%0b",
                  ep_ts2_os[`PCIe_OS_SYM_RATE_ID], ep_speed_change),UVM_HIGH)
     endtask
@@ -1912,8 +1912,7 @@ task ep_state_config_complete();
     //   TS2  0x39 : s3=0x00  s5..s6=0x00  s7=0x00  s11..s14=0x00
     //   IDLE 0x4A : s1..s7=0x00                            s11..s14=0x00
     //
-    // Symbol 4 is the Data Rate Identifier {2'b00, dri, speed_change}, so its
-    // top bit is always 0. A wrong phase produces random bytes, so requiring
+    // Symbol 4 is {speed_change, 1'b0, dri, 1'b0}, so bit 6 is always 0. A wrong phase produces random bytes, so requiring
     // six to eight exact matches plus that reserved bit is decisive: the chance
     // of a false match is on the order of 2**-48.
     //
@@ -1923,7 +1922,7 @@ task ep_state_config_complete();
     function automatic bit ep_rx_os_content_ok(bit [7:0] k, bit [7:0] s [`PCIe_TS_OS_SIZE]);
        bit ok;
        ok = 1'b1;
-       if (s[`PCIe_OS_SYM_RATE_ID][7] != 1'b0) ok = 1'b0;
+       if (s[`PCIe_OS_SYM_RATE_ID][6] != 1'b0) ok = 1'b0; // [SPEED-CHANGE-FIX] bit 7 is now speed_change; bit 6 is never set by the TB
        case (k)
          `PCIe_OS_SYM0_TS1: begin
             if (s[3]  != 8'h10) ok = 1'b0;
@@ -3337,7 +3336,3 @@ task ep_state_config_complete();
    endfunction : check_final_fec_256b
 
 endclass
-
-
-
-

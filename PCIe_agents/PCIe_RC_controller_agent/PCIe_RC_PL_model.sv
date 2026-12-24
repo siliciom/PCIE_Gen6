@@ -1910,8 +1910,8 @@ task rc_state_config_complete();
        // chain in send_ordered_set() is continuous across Ordered Sets, so
        // restarting it here would de-precoder/desynchronise the peer.
        build_rc_ts1();
-       // Symbol 4 : {2'b00, Data Rate Identifier [5:1], speed_change}
-       rc_ts1_os[`PCIe_OS_SYM_RATE_ID] = {2'b00, rc_rate_to_dri(rc_adv_rate), rc_speed_change};
+       // Symbol 4 : {speed_change[7], 1'b0, Data Rate Identifier [5:1], 1'b0}
+       rc_ts1_os[`PCIe_OS_SYM_RATE_ID] = {rc_speed_change, 1'b0, rc_rate_to_dri(rc_adv_rate), 1'b0};  // [SPEED-CHANGE-FIX] speed_change now bit 7
        // Symbol 5 : Equalization Control field in bits [1:0]
        rc_ts1_os[`PCIe_OS_SYM_EQ_CTRL] = {6'b000000, rc_eq_phase};
        // Symbol 6 : Preset / coefficient
@@ -1929,8 +1929,8 @@ task rc_state_config_complete();
     task rc_build_recovery_ts2();
        // previous_symbol stays continuous - see rc_build_recovery_ts1().
        build_rc_ts2();
-       // Symbol 4 : {2'b00, Data Rate Identifier [5:1], speed_change}
-       rc_ts2_os[`PCIe_OS_SYM_RATE_ID] = {2'b00, rc_rate_to_dri(rc_adv_rate), rc_speed_change};
+       // Symbol 4 : {speed_change[7], 1'b0, Data Rate Identifier [5:1], 1'b0}
+       rc_ts2_os[`PCIe_OS_SYM_RATE_ID] = {rc_speed_change, 1'b0, rc_rate_to_dri(rc_adv_rate), 1'b0};  // [SPEED-CHANGE-FIX] speed_change now bit 7
        `uvm_info("RC_RECOVERY",$sformatf("TS2_RATE_ID_SYMBOL=0x%02h SPEED_CHANGE=%0b",
                  rc_ts2_os[`PCIe_OS_SYM_RATE_ID], rc_speed_change),UVM_HIGH)
     endtask
@@ -2048,8 +2048,7 @@ task rc_state_config_complete();
     //   TS2  0x39 : s3=0x00  s5..s6=0x00  s7=0x00  s11..s14=0x00
     //   IDLE 0x4A : s1..s7=0x00                            s11..s14=0x00
     //
-    // Symbol 4 is the Data Rate Identifier {2'b00, dri, speed_change}, so its
-    // top bit is always 0. A wrong phase produces random bytes, so requiring
+    // Symbol 4 is {speed_change, 1'b0, dri, 1'b0}, so bit 6 is always 0. A wrong phase produces random bytes, so requiring
     // six to eight exact matches plus that reserved bit is decisive: the chance
     // of a false match is on the order of 2**-48.
     //
@@ -2059,7 +2058,7 @@ task rc_state_config_complete();
     function automatic bit rc_rx_os_content_ok(bit [7:0] k, bit [7:0] s [`PCIe_TS_OS_SIZE]);
        bit ok;
        ok = 1'b1;
-       if (s[`PCIe_OS_SYM_RATE_ID][7] != 1'b0) ok = 1'b0;
+       if (s[`PCIe_OS_SYM_RATE_ID][6] != 1'b0) ok = 1'b0; // [SPEED-CHANGE-FIX] bit 7 is now speed_change; bit 6 is never set by the TB
        case (k)
          `PCIe_OS_SYM0_TS1: begin
             if (s[3]  != 8'h10) ok = 1'b0;
@@ -3433,12 +3432,3 @@ task rc_state_config_complete();
   endfunction : append_final_fec_256b
 
 endclass
-
-
-
-
-
-
-
-
-

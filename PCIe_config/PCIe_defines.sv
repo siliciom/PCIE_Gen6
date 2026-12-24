@@ -471,11 +471,12 @@
 
 //------------------------------------------------------------------------------
 // Data Rate Identifier : TS1/TS2 symbol 4 bit layout (Table 4-26)
-//   bit 0    : speed_change
+//   bit 0    : not used (sent as 0)                     [SPEED-CHANGE-FIX]
 //   bits 5:1 : Data Rates Supported (the advertised data rate)
-//   bits 7:6 : Autonomous Change / Flit Mode Supported - not modelled
+//   bit 6    : Autonomous Change - not modelled (sent as 0)
+//   bit 7    : speed_change                             [SPEED-CHANGE-FIX, was bit 0]
 //------------------------------------------------------------------------------
-`define PCIe_DRI_SPEED_CHANGE_BIT   0
+`define PCIe_DRI_SPEED_CHANGE_BIT   7   // [SPEED-CHANGE-FIX] was 0
 `define PCIe_DRI_RATE_SHIFT         1
 `define PCIe_DRI_RATE_W             5
 
@@ -983,5 +984,3 @@
 //     in a row (strict priority can starve low VCs, Sec 6.3.3.2.1).
 `define PCIe_VC_ARB_COLLECT_NS       20 //driver waits 20 ns for more requests before picking
 `define PCIe_VC_ARB_STARVE_WARN      64 //If the count reaches 64 losses in a row for vc0 , the bench prints one warning
-
-
